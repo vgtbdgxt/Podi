@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>兴趣选择 Demo</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    h2 { color: #333; }
+    .btn {
+      margin: 5px;
+      padding: 10px 14px;
+      border: 1px solid #aaa;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #f5f5f5;
+    }
+    .btn.selected {
+      background-color: #4CAF50;
+      color: white;
+    }
+    #result {
+      white-space: pre-wrap;
+      background: #eee;
+      padding: 10px;
+      margin-top: 20px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h2>选择你感兴趣的主题</h2>
+  <p>（不保存记录，每次都是新的选择）</p>
+
+  <div id="options">
+    {% for interest in interests %}
+      <button class="btn" onclick="toggleInterest(this)">{{ interest }}</button>
+    {% endfor %}
+  </div>
+
+  <div style="margin-top:15px;">
+    <button onclick="submitSelection()">提交选择</button>
+  </div>
+
+  <div id="result"></div>
+
+  <script>
+    let selected = [];
+
+    function toggleInterest(btn) {
+      const interest = btn.textContent;
+      if (selected.includes(interest)) {
+        selected = selected.filter(i => i !== interest);
+        btn.classList.remove("selected");
+      } else {
+        selected.push(interest);
+        btn.classList.add("selected");
+      }
+    }
+
+    async function submitSelection() {
+      const res = await fetch("/api/interests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ interests: selected })
+      });
+      const data = await res.json();
+      document.getElementById("result").textContent =
+        "你的选择：" + data.selected_interests.join(", ") + "\n\n" +
+        "系统将：" + data.content_to_fetch.join("\n");
+    }
+  </script>
+</body>
+</html>
